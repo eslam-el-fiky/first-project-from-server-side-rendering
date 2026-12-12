@@ -1,0 +1,9 @@
+extend ../layers/main-layers.pug 
+block styels 
+    link(rel="stylesheet", href="/add-product.css")
+block contant
+        main
+            form.form(method="POST", action="/admin/add-product")
+                label(for="title") Title
+                input(type="text", name="title", id="title")
+                button(type="submit") Add Product  
