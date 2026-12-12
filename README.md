@@ -23,6 +23,7 @@ Use Node.js 20.19 or newer for the installed Mongoose version.
    - `MONGODB_URI`: the MongoDB connection string
    - `SESSION_SECRET`: a long, unique random value
    - `STRIPE_SECRET_KEY`: a Stripe test secret key, required for checkout
+   - `SENDGRID_API_KEY` and `MAIL_FROM`: credentials and sender address for email
    - `PORT`: optional; defaults to `3000`
 3. Start the application:
 
