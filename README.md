@@ -22,6 +22,7 @@ Use Node.js 20.19 or newer for the installed Mongoose version.
 2. Copy `.env.example` to `.env` and set:
    - `MONGODB_URI`: the MongoDB connection string
    - `SESSION_SECRET`: a long, unique random value
+   - `STRIPE_SECRET_KEY`: a Stripe test secret key, required for checkout
    - `PORT`: optional; defaults to `3000`
 3. Start the application:
 
@@ -39,4 +40,4 @@ Open `http://localhost:3000` (or the configured port).
 - `images/`: runtime image uploads; ignored by Git
 - `data/`: local runtime cart and generated invoice files are not committed
 
-Do not commit `.env`, uploaded customer files, or generated invoices.
+Do not commit `.env`, API keys, uploaded customer files, or generated invoices.
