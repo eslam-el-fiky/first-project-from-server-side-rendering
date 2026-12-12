@@ -212,14 +212,18 @@ exports.postReset = (req, res, next) => {
       .then(user => {
         if (!user) {
           req.flash('error', 'No account with that email found.');
-          return res.redirect('/reset');
+          res.redirect('/reset');
+          return null;
         }
         user.resetToken = token;
         user.resetTokenExpiration = Date.now() + 3600000;
         return user.save();
       })
-      .then(() =>
-        sendMail({
+      .then(result => {
+        if (!result) {
+          return;
+        }
+        return sendMail({
           to: req.body.email,
           subject: 'Password reset',
           html: `
@@ -227,7 +231,7 @@ exports.postReset = (req, res, next) => {
             <p>Click this <a href="http://localhost:3000/reset/${token}">link</a> to set a new password.</p>
           `
         }).then(() => res.redirect('/'))
-      )
+      })
       .catch(err => next(err));
   });
 };
