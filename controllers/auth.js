@@ -166,13 +166,18 @@ exports.postSignup = (req, res, next) => {
       });
       return user.save();
     })
-    .then(() =>
-      sendMail({
+    .then(() => {
+      if (!transporter || !mailFrom) {
+        console.warn('Signup email skipped: configure SendGrid to enable email.');
+        return;
+      }
+      return sendMail({
         to: email,
         subject: 'Signup succeeded!',
         html: '<h1>You successfully signed up!</h1>'
-      }).then(() => res.redirect('/login'))
-    )
+      });
+    })
+    .then(() => res.redirect('/login'))
     .catch(err => {
       const error = new Error(err);
       error.httpStatusCode = 500;

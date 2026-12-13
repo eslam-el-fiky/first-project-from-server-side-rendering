@@ -141,23 +141,26 @@ exports.postCartDeleteProduct = (req, res, next) => {
 };
 
 exports.getCheckout = (req, res, next) => {
-  if (!stripe) {
-    const error = new Error('Missing STRIPE_SECRET_KEY environment variable.');
-    error.httpStatusCode = 500;
-    return next(error);
-  }
-
   let products;
   let total = 0;
   req.user
     .populate('cart.items.productId')
-    .execPopulate()
     .then(user => {
       products = user.cart.items;
-      total = 0;
       products.forEach(p => {
         total += p.quantity * p.productId.price;
       });
+
+      if (!stripe) {
+        return res.render('shop/checkout', {
+          path: '/checkout',
+          pageTitle: 'Checkout',
+          products: products,
+          totalSum: total,
+          sessionId: null,
+          demoMode: true
+        });
+      }
 
       return stripe.checkout.sessions.create({
         payment_method_types: ['card'],
@@ -175,12 +178,16 @@ exports.getCheckout = (req, res, next) => {
       });
     })
     .then(session => {
+      if (!session) {
+        return;
+      }
       res.render('shop/checkout', {
         path: '/checkout',
         pageTitle: 'Checkout',
         products: products,
         totalSum: total,
-        sessionId: session.id
+        sessionId: session.id,
+        demoMode: false
       });
     })
     .catch(err => {
@@ -193,7 +200,6 @@ exports.getCheckout = (req, res, next) => {
 exports.getCheckoutSuccess = (req, res, next) => {
   req.user
     .populate('cart.items.productId')
-    .execPopulate()
     .then(user => {
       const products = user.cart.items.map(i => {
         return { quantity: i.quantity, product: { ...i.productId._doc } };
@@ -223,7 +229,6 @@ exports.getCheckoutSuccess = (req, res, next) => {
 exports.postOrder = (req, res, next) => {
   req.user
     .populate('cart.items.productId')
-    .execPopulate()
     .then(user => {
       const products = user.cart.items.map(i => {
         return { quantity: i.quantity, product: { ...i.productId._doc } };

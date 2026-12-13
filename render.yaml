@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: ssr-store
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run start-server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: DB_NAME
+        value: ssr_store
+      - key: SESSION_SECRET
+        sync: false

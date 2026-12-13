@@ -20,7 +20,7 @@ const mongoConnect = callback => {
       console.log('Connected!');
 
       _client = client;
-      _db = client.db('shop');
+      _db = client.db(process.env.DB_NAME || 'shop');
 
       callback();
     })
