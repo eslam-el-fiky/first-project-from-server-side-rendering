@@ -12,3 +12,5 @@ images/*
 !images/.gitkeep
 Thumbs.db
 .DS_Store
+.vercel
+.env*

@@ -64,7 +64,7 @@ const fileFilter = (req, file, cb) => {
 };
 
 app.set('view engine', 'ejs');
-app.set('views', 'views');
+app.set('views', path.join(__dirname, 'views'));
 app.locals.imageSrc = imagePath => {
   const filename = path.posix.basename(imagePath.replace(/\\/g, '/'));
   return '/images/' + encodeURIComponent(filename);
@@ -138,23 +138,26 @@ app.use((error, req, res, next) => {
   });
 });
 
-mongoose
-  .connect(MONGODB_URI, { dbName: process.env.DB_NAME || 'shop' })
-  .then(() => {
-    const server = app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
-    });
+async function initialize() {
+  await mongoose.connect(MONGODB_URI, { dbName: process.env.DB_NAME || 'shop' });
+  return app;
+}
 
-    server.on('error', error => {
-      if (error.code === 'EADDRINUSE') {
-        console.error(`Port ${PORT} is already in use.`);
-      } else {
-        console.error('Server startup error:', error);
-      }
+if (require.main === module) {
+  initialize()
+    .then(() => {
+      const server = app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+      });
+      server.on('error', error => {
+        console.error(error.code === 'EADDRINUSE' ? `Port ${PORT} is already in use.` : 'Server startup error:', error);
+        process.exit(1);
+      });
+    })
+    .catch(err => {
+      console.error('MongoDB connection error:', err);
       process.exit(1);
     });
-  })
-  .catch(err => {
-    console.error('MongoDB connection error:', err);
-    process.exit(1);
-  });
+}
+
+module.exports = { app, initialize };
